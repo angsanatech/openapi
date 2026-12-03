@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "iBMS API Documentation",
-        "description": "This is the API documentation for the iBMS system, which provides access to various endpoints for managing and retrieving data related to the eBDN.\n\n## Build History\n\n| Build | Changes |\n|---------|---------|\n| 17Jun2026 | Added country field to nomination |\n|5Aug2026 | Added endpoint to trigger webhook event |\n|12Aug2026 | Added patch nomination endpoint to cancel/restore a nomination|\n|14Aug2026 | Added chief engineer name and email|\n|28Aug2026 | Add 'all-in-one' option for file attachment|\n|10Sep2026 | Add contact number and company name for agent, chief engineer and surveyor|\n|17Sep2026 | Add loadingDocumentNo to store BL/BDN/CQ number|\n|22Sep2026 | Add vessel MMSI field to Nomination & BDN schema|\n|22Sep2026 | Add SupplyTrucks schema|\n|24Nov2026 | Add nomination query method|\n",
+        "description": "This is the API documentation for the iBMS system, which provides access to various endpoints for managing and retrieving data related to the eBDN.\n\n## Build History\n\n| Build | Changes |\n|---------|---------|\n| 17Jun2026 | Added country field to nomination |\n|5Aug2026 | Added endpoint to trigger webhook event |\n|12Aug2026 | Added patch nomination endpoint to cancel/restore a nomination|\n|14Aug2026 | Added chief engineer name and email|\n|28Aug2026 | Add 'all-in-one' option for file attachment|\n|10Sep2026 | Add contact number and company name for agent, chief engineer and surveyor|\n|17Sep2026 | Add loadingDocumentNo to store BL/BDN/CQ number|\n|22Sep2026 | Add vessel MMSI field to Nomination & BDN schema|\n|22Sep2026 | Add SupplyTrucks schema|\n|24Nov2026 | Add nomination query method and 'nomination.create' event|\n",
         "version": "1.1.2-Build24Nov2026"
     },
     "servers": [
@@ -418,7 +418,8 @@
                                             "enum": [
                                                 "operation.alongside",
                                                 "operation.castoff",
-                                                "operation.complete"
+                                                "operation.complete",
+                                                "nomination.create"
                                             ]
                                         }
                                     }
@@ -502,7 +503,8 @@
                                         "enum": [
                                             "operation.alongside",
                                             "operation.castoff",
-                                            "operation.complete"
+                                            "operation.complete",
+                                            "nomination.create"
                                         ],
                                         "example": "operation.complete"
                                     },
@@ -629,6 +631,9 @@
                                             },
                                             {
                                                 "$ref": "#/components/schemas/EventOperationComplete"
+                                            },
+                                            {
+                                                "$ref": "#/components/schemas/EventNominationCreate"
                                             }
                                         ]
                                     }
@@ -831,6 +836,32 @@
                         "example": "1234567890"
                     }
                 }
+            },
+            "NominationResponse": {
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/Nomination"
+                    },
+                    {
+                        "type": "object",
+                        "properties": {
+                            "nominationStatus": {
+                                "type": "string",
+                                "description": "Current status of the nomination",
+                                "enum": [
+                                    "todo",
+                                    "alongside",
+                                    "castoff",
+                                    "cancelled"
+                                ],
+                                "example": "Pending"
+                            }
+                        },
+                        "required": [
+                            "status"
+                        ]
+                    }
+                ]
             },
             "NominationPatch": {
                 "type": "object",
@@ -1415,6 +1446,22 @@
                                 "$ref": "#/components/schemas/Loading"
                             }
                         ]
+                    }
+                }
+            },
+            "EventNominationCreate": {
+                "type": "object",
+                "properties": {
+                    "operation": {
+                        "type": "string",
+                        "enum": [
+                            "delivery",
+                            "transfer",
+                            "loading"
+                        ]
+                    },
+                    "document": {
+                        "$ref": "#/components/schemas/Nomination"
                     }
                 }
             }
