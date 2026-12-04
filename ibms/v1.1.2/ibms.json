@@ -281,7 +281,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Nomination"
+                                    "$ref": "#/components/schemas/NominationResponse"
                                 }
                             }
                         }
@@ -1461,7 +1461,7 @@
                         ]
                     },
                     "document": {
-                        "$ref": "#/components/schemas/Nomination"
+                        "$ref": "#/components/schemas/NominationResponse"
                     }
                 }
             }
